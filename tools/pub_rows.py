@@ -9,12 +9,13 @@ raw = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</sc
 inv = json.load(open(invp, encoding='utf-8'))
 inv = inv.get('data', inv)
 it = inv.get('items', {})
-ROT = [(27, .12), (11, .14), (1, .16), (0, .18)]
+# Margen base por línea (Santiago, 2 dic 2026): PVC 16 %, acero y demás 15 %; se respeta un margen de lista mayor.
+LINEAS_PVC = {'PVC presión y acueducto', 'PVC sanitaria y alcantarillado', 'CPVC y agua caliente', 'Conduit PVC', 'Soldaduras PVC y pinturas'}
 rows = []
 for r in raw:
     ref, desc, fab, peso, cost, ml, lin, st, buf, u12, f12, tipo, med, esp = r[:14]
     f12 = f12 or 0
-    m = max(next(x[1] for x in ROT if f12 >= x[0]), ml or 0, .10)
+    m = max(.16 if lin in LINEAS_PVC else .15, ml or 0, .10)
     x = it.get(ref)
     bp = comp = None
     if x is not None:
